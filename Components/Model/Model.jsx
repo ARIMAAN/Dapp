@@ -4,7 +4,7 @@ import React, { useContext, useState } from "react";
 //INTERNAL IMPORT
 import images from "../../assets";
 import { Loader } from "../../Components/index";
-import { ChatAppContect } from "../../Context/ChatAppContext";
+import { ChatAppContext } from "../../Context/ChatAppContext";
 import Style from "./Model.module.css";
 
 const Model = ({
@@ -21,7 +21,7 @@ const Model = ({
   const [name, setName] = useState("");
   const [userAddress, setUserAddress] = useState(address);
 
-  const { loading } = useContext(ChatAppContect);
+  const { loading } = useContext(ChatAppContext);
   return (
     <div className={Style.Model}>
       <div className={Style.Model_box}>

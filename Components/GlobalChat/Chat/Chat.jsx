@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useState } from "react";
 
 // INTERNAL IMPORT
 import images from "../../../assets";
-import { ChatAppContect } from "../../../Context/ChatAppContext";
+import { ChatAppContext } from "../../../Context/ChatAppContext";
 import { Loader } from "../../index";
 import Style from "./Chat.module.css";
 
@@ -17,7 +17,7 @@ const Chat = ({
   currentUserAddress,
 }) => {
   const [message, setMessage] = useState("");
-  const { readGlobalMessages } = useContext(ChatAppContect);
+  const { readGlobalMessages } = useContext(ChatAppContext);
 
   // Function to convert timestamp to readable date format
   const formatTimestamp = (timestamp) => {

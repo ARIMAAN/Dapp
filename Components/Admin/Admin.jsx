@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 
 // INTERNAL IMPORT
-import { ChatAppContect } from "../../Context/ChatAppContext";
+import { ChatAppContext } from "../../Context/ChatAppContext";
 import Card from "./Card/Card";
 import Chat from "./Chat/Chat";
 import Style from "./GlobalChat.module.css";
@@ -9,18 +9,19 @@ import Style from "./GlobalChat.module.css";
 const GlobalChat = () => {
   const {
     sendGlobalMessage,
+    deleteGlobalMessage, // Import the delete function from context
     account,
     userLists,
     friendLists,
     readGlobalMessages,
-    globalMessages, // Ensure global messages from context
+    globalMessages,
     userName,
     loading,
     currentUserName,
     currentUserAddress,
     readUser,
     addFriends,
-  } = useContext(ChatAppContect);
+  } = useContext(ChatAppContext);
 
   useEffect(() => {
     readGlobalMessages(); // Fetch global messages when component mounts
@@ -45,9 +46,10 @@ const GlobalChat = () => {
           ))}
         </div>
         <div className={Style.Friend_box_right}>
-          {/* Pass global messages and function to Chat component */}
+          {/* Pass global messages, send, and delete functions to Chat component */}
           <Chat
-            functionName={sendGlobalMessage} // Send global messages
+            functionName={sendGlobalMessage} // Function to send global messages
+            deleteFunction={deleteGlobalMessage} // Function to delete global messages
             globalmsg={globalMessages} // Global messages from context
             account={account}
             userName={userName}

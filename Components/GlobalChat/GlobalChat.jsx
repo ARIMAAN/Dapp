@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 
 // INTERNAL IMPORT
-import { ChatAppContect } from "../../Context/ChatAppContext";
+import { ChatAppContext } from "../../Context/ChatAppContext";
 import Card from "./Card/Card";
 import Chat from "./Chat/Chat";
 import Style from "./GlobalChat.module.css";
@@ -20,7 +20,7 @@ const GlobalChat = () => {
     currentUserAddress,
     readUser,
     addFriends,
-  } = useContext(ChatAppContect);
+  } = useContext(ChatAppContext);
 
   useEffect(() => {
     readGlobalMessages(); // Fetch global messages when component mounts

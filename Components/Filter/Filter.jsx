@@ -1,14 +1,14 @@
-import React, { useState, useContext } from "react";
 import Image from "next/image";
+import React, { useContext, useState } from "react";
 
 //INTERNAL IMPORT
-import Style from "./Filter.module.css";
 import images from "../../assets";
-import { ChatAppContect } from "../../Context/ChatAppContext";
+import { ChatAppContext } from "../../Context/ChatAppContext";
 import { Model } from "../index";
+import Style from "./Filter.module.css";
 
 const Filter = () => {
-  const { account, addFriends } = useContext(ChatAppContect);
+  const { account, addFriends } = useContext(ChatAppContext);
 
   //USESTATE
   const [addFriend, setAddFriend] = useState(false);

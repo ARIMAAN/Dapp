@@ -1,12 +1,10 @@
-import React, { useState, useContext } from "react";
-import Image from "next/image";
+import React, { useContext } from "react";
 
 //INTERNAL IMPORT
-import Style from "./Friend.module.css";
-import images from "../../assets";
+import { ChatAppContext } from "../../Context/ChatAppContext";
 import Card from "./Card/Card";
 import Chat from "./Chat/Chat";
-import { ChatAppContect } from "../../Context/ChatAppContext";
+import Style from "./Friend.module.css";
 
 const Friend = () => {
   // const array = [1, 2, 34, 5, 6];/
@@ -22,7 +20,7 @@ const Friend = () => {
     currentUserName,
     currentUserAddress,
     readUser,
-  } = useContext(ChatAppContect);
+  } = useContext(ChatAppContext);
 
   return (
     <div className={Style.Friend}>

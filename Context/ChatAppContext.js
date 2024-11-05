@@ -1,167 +1,200 @@
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 
-//INTERNAL IMPORT
+// INTERNAL IMPORT
 import {
   ChechIfWalletConnected,
   connectWallet,
   connectingWithContract,
 } from "../Utils/apiFeature";
 
-export const ChatAppContect = React.createContext();
+export const ChatAppContext = React.createContext();
 
 export const ChatAppProvider = ({ children }) => {
-  //USESTATE
+  // State management
   const [account, setAccount] = useState("");
   const [userName, setUserName] = useState("");
   const [friendLists, setFriendLists] = useState([]);
   const [friendMsg, setFriendMsg] = useState([]);
-  const [globalMessages, setGlobalMessages] = useState([]); // Global messages state
+  const [globalMessages, setGlobalMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [userLists, setUserLists] = useState([]);
   const [error, setError] = useState("");
 
-  //CHAT USER DATA
+  // Chat-specific user data
   const [currentUserName, setCurrentUserName] = useState("");
   const [currentUserAddress, setCurrentUserAddress] = useState("");
 
   const router = useRouter();
 
-  //FETCH DATA TIME OF PAGE LOAD
-  const fetchData = async () => {
-    try {
-      const address = await ChechIfWalletConnected();
-      if (address) {
-        //GET CONTRACT
-        const contract = await connectingWithContract();
-        //GET ACCOUNT
-        const connectAccount = await connectWallet();
-        setAccount(connectAccount);
-        //GET USER NAME
-        const userName = await contract.getUsername(connectAccount);
-        setUserName(userName);
-        //GET MY FRIEND LIST
-        const friendLists = await contract.getMyFriendList();
-        setFriendLists(friendLists);
+  // Fetch user and friends data on page load
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const address = await ChechIfWalletConnected();
+        if (address) {
+          const contract = await connectingWithContract();
 
-        //GET ALL APP USER LIST
-        const userList = await contract.getAllAppUser();
-        const newArray = userList.filter(
-          (user) => user.accountAddress.toLowerCase() !== address
-        );
+          // Get user account and username
+          const connectAccount = await connectWallet();
+          setAccount(connectAccount);
+          const userName = await contract.getUsername(connectAccount);
+          setUserName(userName);
 
-        const filterArray = filterUsersExcludingFriends(newArray, friendLists);
-        setUserLists(filterArray);
+          // Fetch friend list
+          const friendLists = await contract.getMyFriendList();
+          setFriendLists(friendLists);
+
+          // Fetch all users and filter friends
+          const userList = await contract.getAllAppUser();
+          const newArray = userList.filter(
+            (user) => user.accountAddress.toLowerCase() !== address
+          );
+          setUserLists(filterUsersExcludingFriends(newArray, friendLists));
+        }
+      } catch (error) {
+        console.error("Error fetching data on page load:", error);
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    };
 
+    fetchData();
+  }, []);
+
+  // Filter users excluding friends
   function filterUsersExcludingFriends(newArray, friendLists) {
     const friendAddresses = new Set(friendLists.map((friend) => friend.pubkey));
     return newArray.filter((user) => !friendAddresses.has(user.accountAddress));
   }
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  //READ MESSAGE (Private)
+  // Fetch private messages with a specific friend
   const readMessage = async (friendAddress) => {
     try {
       const address = await ChechIfWalletConnected();
       if (address) {
         const contract = await connectingWithContract();
-        const read = await contract.readMessage(friendAddress);
-        setFriendMsg(read);
+        const messages = await contract.readMessage(friendAddress);
+        setFriendMsg(messages);
       }
     } catch (error) {
-      console.log("Currently You Have no Message");
+      console.error("No messages available:", error);
     }
   };
 
-  //READ GLOBAL MESSAGES (Global)
+  // Fetch global messages
   const readGlobalMessages = async () => {
     try {
       const address = await ChechIfWalletConnected();
       if (address) {
         const contract = await connectingWithContract();
         const globalMsgs = await contract.readGlobalMessages();
-        
-        console.log("Fetched global messages:", globalMsgs); // Debugging log
-        setGlobalMessages(globalMsgs); // Store the global messages in state
+        setGlobalMessages(globalMsgs);
       }
     } catch (error) {
-      console.log("Error fetching global messages", error);
+      console.error("Error fetching global messages:", error);
     }
   };
 
-  //CREATE ACCOUNT
+  // Delete a global message
+  const deleteGlobalMessage = async (messageId) => {
+    try {
+      const address = await ChechIfWalletConnected();
+      if (address) {
+        const contract = await connectingWithContract();
+        const deleteMsg = await contract.deleteGlobalMessage(messageId);
+        setLoading(true);
+        await deleteMsg.wait();
+        setLoading(false);
+
+        // Re-fetch global messages to update UI
+        await readGlobalMessages();
+      }
+    } catch (error) {
+      console.error("Error deleting global message:", error);
+      setError("Error deleting global message");
+    }
+  };
+
+  // Create a new user account
   const createAccount = async ({ name }) => {
     try {
-      if (!name || !account)
-        return setError("Name and Account Address cannot be empty");
+      if (!name || !account) {
+        setError("Name and Account Address cannot be empty");
+        return;
+      }
 
       const contract = await connectingWithContract();
-      const getCreatedUser = await contract.createAccount(name);
+      const newUser = await contract.createAccount(name);
       setLoading(true);
-      await getCreatedUser.wait();
+      await newUser.wait();
       setLoading(false);
       window.location.reload();
     } catch (error) {
-      setError("Error while creating your account, please reload browser");
+      console.error("Error creating account:", error);
+      setError("Error creating account, please reload the browser.");
     }
   };
 
-  //ADD FRIENDS
+  // Add a friend by address and name
   const addFriends = async ({ name, userAddress }) => {
     try {
-      if (!name || !userAddress) return setError("Please provide data");
+      if (!name || !userAddress) {
+        setError("Please provide valid data");
+        return;
+      }
+      
       const contract = await connectingWithContract();
-      const addMyFriend = await contract.addFriend(userAddress, name);
+      const friendAddition = await contract.addFriend(userAddress, name);
       setLoading(true);
-      await addMyFriend.wait();
+      await friendAddition.wait();
       setLoading(false);
       router.push("/");
       window.location.reload();
     } catch (error) {
-      setError("Something went wrong while adding friends, try again");
+      console.error("Error adding friend:", error);
+      setError("Error adding friend, please try again.");
     }
   };
 
-  //SEND PRIVATE MESSAGE TO FRIEND
+  // Send a private message to a friend
   const sendMessage = async ({ msg, address }) => {
     try {
-      if (!msg || !address) return setError("Please type your message");
+      if (!msg || !address) {
+        setError("Please type a message and provide a valid address");
+        return;
+      }
       const contract = await connectingWithContract();
-      const addMessage = await contract.sendMessage(address, msg);
+      const sentMessage = await contract.sendMessage(address, msg);
       setLoading(true);
-      await addMessage.wait();
+      await sentMessage.wait();
       setLoading(false);
       window.location.reload();
     } catch (error) {
-      setError("Please reload and try again");
+      console.error("Error sending message:", error);
+      setError("Please reload and try again.");
     }
   };
 
-  //SEND GLOBAL MESSAGE (Global)
+  // Send a global message
   const sendGlobalMessage = async ({ msg }) => {
     try {
-      if (!msg) return setError("Please type your message");
+      if (!msg) {
+        setError("Please type your message");
+        return;
+      }
+
       const contract = await connectingWithContract();
-      const addGlobalMessage = await contract.sendGlobalMessage(msg);
+      const newGlobalMessage = await contract.sendGlobalMessage(msg);
       setLoading(true);
-      await addGlobalMessage.wait();
+      await newGlobalMessage.wait();
       setLoading(false);
-      window.location.reload();
+      readGlobalMessages(); // Fetch global messages to update UI
     } catch (error) {
-      console.error("Error sending global message:", error); // Log the error
+      console.error("Error sending global message:", error);
       setError("Error sending global message");
     }
   };
 
-  //READ USER INFO
+  // Retrieve user information by address
   const readUser = async (userAddress) => {
     const contract = await connectingWithContract();
     const userName = await contract.getUsername(userAddress);
@@ -170,14 +203,15 @@ export const ChatAppProvider = ({ children }) => {
   };
 
   return (
-    <ChatAppContect.Provider
+    <ChatAppContext.Provider
       value={{
         readMessage,
         createAccount,
         addFriends,
         sendMessage,
-        sendGlobalMessage, // Added global message sending function
-        readGlobalMessages, // Added global message reading function
+        sendGlobalMessage,
+        deleteGlobalMessage, // Added deleteGlobalMessage to context
+        readGlobalMessages,
         readUser,
         connectWallet,
         ChechIfWalletConnected,
@@ -185,7 +219,7 @@ export const ChatAppProvider = ({ children }) => {
         userName,
         friendLists,
         friendMsg,
-        globalMessages, // Added global messages state
+        globalMessages,
         userLists,
         loading,
         error,
@@ -194,6 +228,6 @@ export const ChatAppProvider = ({ children }) => {
       }}
     >
       {children}
-    </ChatAppContect.Provider>
+    </ChatAppContext.Provider>
   );
 };

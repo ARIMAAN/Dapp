@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useContext, useState } from "react";
 
-//INTERNAL IMPORT
+// INTERNAL IMPORT
 import images from "../../assets";
-import { ChatAppContect } from "../../Context/ChatAppContext";
+import { ChatAppContext } from "../../Context/ChatAppContext"; // Ensure correct context import
 import { Error, Model } from "../index";
 import Style from "./NavBar.module.css";
 
@@ -28,13 +28,14 @@ const NavBar = () => {
     },
   ];
 
-  //USESTATE
+  // USESTATE
   const [active, setActive] = useState(2);
   const [open, setOpen] = useState(false);
   const [openModel, setOpenModel] = useState(false);
 
   const { account, userName, connectWallet, createAccount, error } =
-    useContext(ChatAppContect);
+    useContext(ChatAppContext); // Corrected context name
+
   return (
     <div className={Style.NavBar}>
       <div className={Style.NavBar_box}>
@@ -42,14 +43,14 @@ const NavBar = () => {
           <Image src={images.logo} alt="logo" width={50} height={50} />
         </div>
         <div className={Style.NavBar_box_right}>
-          {/* //DESKTOP */}
+          {/* DESKTOP MENU */}
           <div className={Style.NavBar_box_right_menu}>
             {menuItems.map((el, i) => (
               <div
                 onClick={() => setActive(i + 1)}
                 key={i + 1}
                 className={`${Style.NavBar_box_right_menu_items} ${
-                  active == i + 1 ? Style.active_btn : ""
+                  active === i + 1 ? Style.active_btn : ""
                 }`}
               >
                 <Link
@@ -62,7 +63,7 @@ const NavBar = () => {
             ))}
           </div>
 
-          {/* //MOBILE */}
+          {/* MOBILE MENU */}
           {open && (
             <div className={Style.mobile_menu}>
               {menuItems.map((el, i) => (
@@ -70,7 +71,7 @@ const NavBar = () => {
                   onClick={() => setActive(i + 1)}
                   key={i + 1}
                   className={`${Style.mobile_menu_items} ${
-                    active == i + 1 ? Style.active_btn : ""
+                    active === i + 1 ? Style.active_btn : ""
                   }`}
                 >
                   <Link className={Style.mobile_menu_items_link} href={el.link}>
@@ -78,7 +79,6 @@ const NavBar = () => {
                   </Link>
                 </div>
               ))}
-
               <p className={Style.mobile_menu_btn}>
                 <Image
                   src={images.close}
@@ -93,26 +93,24 @@ const NavBar = () => {
 
           {/* CONNECT WALLET */}
           <div className={Style.NavBar_box_right_connect}>
-            {account == "" ? (
+            {account === "" ? (
               <button onClick={() => connectWallet()}>
-                {""}
                 <span>Connect Wallet</span>
               </button>
             ) : (
               <button onClick={() => setOpenModel(true)}>
-                {""}
                 <Image
                   src={userName ? images.accountName : images.create2}
                   alt="Account image"
                   width={20}
                   height={20}
                 />
-                {""}
                 <small>{userName || "Create Account"}</small>
               </button>
             )}
           </div>
 
+          {/* HAMBURGER MENU ICON */}
           <div
             className={Style.NavBar_box_right_open}
             onClick={() => setOpen(true)}
@@ -134,11 +132,10 @@ const NavBar = () => {
             image={images.hero}
             functionName={createAccount}
             address={account}
-
           />
         </div>
       )}
-      {error == "" ? "" : <Error error={error} />}
+      {error ? <Error error={error} /> : null}
     </div>
   );
 };

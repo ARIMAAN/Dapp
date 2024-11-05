@@ -14,12 +14,14 @@ contract ChatApp {
         string name;
     }
 
-    // Updated message struct to include the username
+    // Updated message struct to include the message ID and a deletion flag
     struct message {
+        uint256 id; // Unique ID for each message
         address sender;
-        string senderName; // Added sender's username
+        string senderName; // Sender's username
         uint256 timestamp;
         string msg;
+        bool deleted; // Flag to mark if the message is deleted
     }
 
     struct AllUserStruck {
@@ -33,18 +35,19 @@ contract ChatApp {
     mapping(bytes32 => message[]) allMessages; // Private messages
     message[] globalMessages; // Global messages
 
-    // CHECK USER EXIST
+    uint256 public messageIdCounter = 1; // Counter for generating unique IDs
+
+    // CHECK USER EXISTS
     function checkUserExists(address pubkey) public view returns (bool) {
         return bytes(userList[pubkey].name).length > 0;
     }
 
     // CREATE ACCOUNT
     function createAccount(string calldata name) external {
-        require(checkUserExists(msg.sender) == false, "User already exists");
+        require(!checkUserExists(msg.sender), "User already exists");
         require(bytes(name).length > 0, "Username cannot be empty");
 
         userList[msg.sender].name = name;
-
         getAllUsers.push(AllUserStruck(name, msg.sender));
     }
 
@@ -54,12 +57,12 @@ contract ChatApp {
         return userList[pubkey].name;
     }
 
-    // ADD FRIENDS
+    // ADD FRIEND
     function addFriend(address friend_key, string calldata name) external {
         require(checkUserExists(msg.sender), "Create an account first");
         require(checkUserExists(friend_key), "User is not registered!");
         require(msg.sender != friend_key, "Users cannot add themselves as friends");
-        require(checkAlreadyFriends(msg.sender, friend_key) == false, "These users are already friends");
+        require(!checkAlreadyFriends(msg.sender, friend_key), "These users are already friends");
 
         _addFriend(msg.sender, friend_key, name);
         _addFriend(friend_key, msg.sender, userList[msg.sender].name);
@@ -89,12 +92,9 @@ contract ChatApp {
         return userList[msg.sender].friendList;
     }
 
-    // get chat code
+    // GET CHAT CODE
     function _getChatCode(address pubkey1, address pubkey2) internal pure returns (bytes32) {
-        if (pubkey1 < pubkey2) {
-            return keccak256(abi.encodePacked(pubkey1, pubkey2));
-        } else 
-            return keccak256(abi.encodePacked(pubkey2, pubkey1));
+        return pubkey1 < pubkey2 ? keccak256(abi.encodePacked(pubkey1, pubkey2)) : keccak256(abi.encodePacked(pubkey2, pubkey1));
     }
 
     // SEND MESSAGE (PRIVATE)
@@ -104,7 +104,7 @@ contract ChatApp {
         require(checkAlreadyFriends(msg.sender, friend_key), "You are not friends with the given user");
 
         bytes32 chatCode = _getChatCode(msg.sender, friend_key);
-        message memory newMsg = message(msg.sender, userList[msg.sender].name, block.timestamp, _msg);
+        message memory newMsg = message(messageIdCounter++, msg.sender, userList[msg.sender].name, block.timestamp, _msg, false);
         allMessages[chatCode].push(newMsg);
     }
 
@@ -118,34 +118,41 @@ contract ChatApp {
     function sendGlobalMessage(string calldata _msg) external {
         require(checkUserExists(msg.sender), "Create an account first");
 
-        // Get the sender's username
         string memory senderName = userList[msg.sender].name;
-        message memory newGlobalMsg = message(msg.sender, senderName, block.timestamp, _msg);
+        message memory newGlobalMsg = message(messageIdCounter++, msg.sender, senderName, block.timestamp, _msg, false);
         globalMessages.push(newGlobalMsg);
     }
-    // SEND MESSAGE (GLOBAL)
-// function sendGlobalMessage(string calldata _msg) external {
-//     require(checkUserExists(msg.sender), "Create an account first");
 
-//     // Get the sender's username
-//     string memory senderName = userList[msg.sender].name;
-
-//     // Create a new global message with the current timestamp
-//     message memory newGlobalMsg = message({
-//         sender: msg.sender,
-//         senderName: senderName,
-//         timestamp: block.timestamp, // Fetching the current timestamp
-//         msg: _msg
-//     });
-
-//     globalMessages.push(newGlobalMsg);
-// }
-
-    // READ MESSAGE (GLOBAL)
-    function readGlobalMessages() external view returns (message[] memory) {
-        return globalMessages;
+    // DELETE MESSAGE (GLOBAL)
+    function deleteGlobalMessage(uint256 messageId) external {
+        for (uint256 i = 0; i < globalMessages.length; i++) {
+            if (globalMessages[i].id == messageId && globalMessages[i].sender == msg.sender) {
+                globalMessages[i].deleted = true;
+                break;
+            }
+        }
     }
 
+    // READ MESSAGES (GLOBAL)
+    function readGlobalMessages() external view returns (message[] memory) {
+        uint256 count;
+        for (uint256 i = 0; i < globalMessages.length; i++) {
+            if (!globalMessages[i].deleted) count++;
+        }
+
+        message[] memory activeMessages = new message[](count);
+        uint256 index;
+        for (uint256 i = 0; i < globalMessages.length; i++) {
+            if (!globalMessages[i].deleted) {
+                activeMessages[index] = globalMessages[i];
+                index++;
+            }
+        }
+
+        return activeMessages;
+    }
+
+    // GET ALL APP USERS
     function getAllAppUser() public view returns (AllUserStruck[] memory) {
         return getAllUsers;
     }

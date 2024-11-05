@@ -1,9 +1,9 @@
 {
   "_format": "hh-sol-cache-2",
   "files": {
-    "D:\\Mini_Project\\Mini_Project_Dapp\\contracts\\ChatApp.sol": {
-      "lastModificationDate": 1729577700803,
-      "contentHash": "aed155341aa98e0205db8650213da0bb",
+    "D:\\Mini_Project\\Project\\contracts\\ChatApp.sol": {
+      "lastModificationDate": 1730640007465,
+      "contentHash": "128c30c966b5ad404aaf66dcada4f00b",
       "sourceName": "contracts/ChatApp.sol",
       "solcConfig": {
         "version": "0.8.17",
