@@ -34,8 +34,12 @@ contract ChatApp {
     mapping(address => user) userList;
     mapping(bytes32 => message[]) allMessages; // Private messages
     message[] globalMessages; // Global messages
+    uint256[] deletedMessageIds; // Array to store deleted message IDs
 
     uint256 public messageIdCounter = 1; // Counter for generating unique IDs
+
+    // EVENTS
+    event MessageDeleted(uint256 messageId); // New event for message deletion
 
     // CHECK USER EXISTS
     function checkUserExists(address pubkey) public view returns (bool) {
@@ -123,33 +127,48 @@ contract ChatApp {
         globalMessages.push(newGlobalMsg);
     }
 
-    // DELETE MESSAGE (GLOBAL)
+    // DELETE MESSAGE (GLOBAL) - Admin can delete any message
     function deleteGlobalMessage(uint256 messageId) external {
-        for (uint256 i = 0; i < globalMessages.length; i++) {
-            if (globalMessages[i].id == messageId && globalMessages[i].sender == msg.sender) {
-                globalMessages[i].deleted = true;
-                break;
-            }
-        }
+        // Store the deleted message ID
+        deletedMessageIds.push(messageId);
+
+        // Emit the deletion event
+        emit MessageDeleted(messageId);
     }
 
-    // READ MESSAGES (GLOBAL)
+    // READ MESSAGES (GLOBAL) - Filter out deleted messages
     function readGlobalMessages() external view returns (message[] memory) {
         uint256 count;
+        
+        // Count the number of messages that are not deleted
         for (uint256 i = 0; i < globalMessages.length; i++) {
-            if (!globalMessages[i].deleted) count++;
+            if (!isMessageDeleted(globalMessages[i].id)) {
+                count++;
+            }
         }
 
         message[] memory activeMessages = new message[](count);
         uint256 index;
+        
+        // Populate the active messages array with non-deleted messages
         for (uint256 i = 0; i < globalMessages.length; i++) {
-            if (!globalMessages[i].deleted) {
+            if (!isMessageDeleted(globalMessages[i].id)) {
                 activeMessages[index] = globalMessages[i];
                 index++;
             }
         }
 
         return activeMessages;
+    }
+
+    // Helper function to check if a message is deleted
+    function isMessageDeleted(uint256 messageId) internal view returns (bool) {
+        for (uint256 i = 0; i < deletedMessageIds.length; i++) {
+            if (deletedMessageIds[i] == messageId) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // GET ALL APP USERS

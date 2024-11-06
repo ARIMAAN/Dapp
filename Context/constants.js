@@ -3,7 +3,7 @@ import chatApp from "./ChatApp.json";
 //HARDHAT ADDRESS
 // export const ChatAppAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 //PLOYGON ADDRESS
-export const ChatAppAddress = "0x2DCfe59e345f61a79704C68De4d169B62C53FBB7";
+export const ChatAppAddress = "0xa68FFE76DeB48db230a6A38871606387dF8aFF54";
 export const ChatAppABI = chatApp.abi;
 
 //NETWORK

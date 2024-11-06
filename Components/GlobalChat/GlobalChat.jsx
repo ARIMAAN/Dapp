@@ -13,7 +13,7 @@ const GlobalChat = () => {
     userLists,
     friendLists,
     readGlobalMessages,
-    globalMessages, // Ensure global messages from context
+    globalMessages, 
     userName,
     loading,
     currentUserName,
@@ -21,6 +21,14 @@ const GlobalChat = () => {
     readUser,
     addFriends,
   } = useContext(ChatAppContext);
+
+  const deleteGlobalMessage = (messageId) => {
+    // Delete message from the globalMessages state array
+    const updatedMessages = globalMessages.filter((msg) => msg.id !== messageId);
+    // Here you can update the state in your context (assuming you have a method for that)
+    // For example, if you have a function like setGlobalMessages in context:
+    setGlobalMessages(updatedMessages);
+  };
 
   useEffect(() => {
     readGlobalMessages(); // Fetch global messages when component mounts
@@ -55,6 +63,7 @@ const GlobalChat = () => {
             currentUserName={currentUserName}
             currentUserAddress={currentUserAddress}
             readUser={readUser}
+            deleteGlobalMessage={deleteGlobalMessage} // Pass delete function here
           />
         </div>
       </div>

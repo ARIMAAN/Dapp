@@ -20,6 +20,9 @@ export const ChatAppProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [userLists, setUserLists] = useState([]);
   const [error, setError] = useState("");
+  
+  // Track deleted message IDs
+  const [deletedMessageIds, setDeletedMessageIds] = useState([]);
 
   // Chat-specific user data
   const [currentUserName, setCurrentUserName] = useState("");
@@ -80,37 +83,43 @@ export const ChatAppProvider = ({ children }) => {
     }
   };
 
-  // Fetch global messages
+  // Fetch global messages, excluding those marked as deleted
   const readGlobalMessages = async () => {
     try {
       const address = await ChechIfWalletConnected();
       if (address) {
         const contract = await connectingWithContract();
         const globalMsgs = await contract.readGlobalMessages();
-        setGlobalMessages(globalMsgs);
+
+        // Process messages to filter out deleted ones based on `deletedMessageIds`
+        const activeMessages = globalMsgs.filter((msg) => !deletedMessageIds.includes(msg.id));
+        setGlobalMessages(activeMessages); // Only set active messages
       }
     } catch (error) {
       console.error("Error fetching global messages:", error);
     }
   };
 
-  // Delete a global message
+  // Delete a global message and store its ID
   const deleteGlobalMessage = async (messageId) => {
     try {
-      const address = await ChechIfWalletConnected();
-      if (address) {
-        const contract = await connectingWithContract();
-        const deleteMsg = await contract.deleteGlobalMessage(messageId);
-        setLoading(true);
-        await deleteMsg.wait();
-        setLoading(false);
+      // Assume user is connected, send deletion request to contract
+      const contract = await connectingWithContract();
+      await contract.deleteGlobalMessage(messageId); // Call contract to mark as deleted
 
-        // Re-fetch global messages to update UI
-        await readGlobalMessages();
-      }
+      // Locally update the deleted messages array
+      setDeletedMessageIds((prev) => [...prev, messageId]);
+
+      // Optionally, re-fetch global messages after deletion
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        readGlobalMessages(); // Fetch updated global messages
+      }, 500);
     } catch (error) {
       console.error("Error deleting global message:", error);
-      setError("Error deleting global message");
+      setError("Error deleting global message. Please check the ID and try again.");
+      setLoading(false);
     }
   };
 
@@ -141,7 +150,7 @@ export const ChatAppProvider = ({ children }) => {
         setError("Please provide valid data");
         return;
       }
-      
+
       const contract = await connectingWithContract();
       const friendAddition = await contract.addFriend(userAddress, name);
       setLoading(true);

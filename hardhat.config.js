@@ -1,7 +1,7 @@
 require("@nomicfoundation/hardhat-toolbox");
 
 const NEXT_PUBLIC_POLYGON_MUMBAI_RPC = "https://rpc-amoy.polygon.technology/";
-const NEXT_PUBLIC_PRIVATE_KEY = "c0f3582957f5c910f09d1cb962656997f16837c47d52b535aca31cbb4acd2d98";
+const NEXT_PUBLIC_PRIVATE_KEY = "f07eb45f6d7a34f7c1dfe5eac664044fea7cc2f19b2bb0b2d962e4fa5d0cf17b";
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
