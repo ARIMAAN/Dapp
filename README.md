@@ -109,7 +109,7 @@ npx hardhat run scripts/deploy.js --network localhost
 
 ### 4. Deploy to Polygon Amoy
 
-Create a local `.env` file (never commit it):
+Copy `.env.example` to `.env` (never commit it) and fill in:
 
 ```bash
 DEPLOYER_PRIVATE_KEY=your_testnet_private_key
@@ -157,8 +157,8 @@ Because everything is on-chain, every write costs testnet MATIC and remains publ
 - Upgrade to Next.js App Router and ethers v6.
 - Encrypt message payloads before sending them on-chain.
 - Add pagination and event-based message loading.
-- Add a proper gas-estimation and error-handling layer.
-- Remove committed Hardhat build output (`artifacts/`, `cache/`) from version control.
+- Add proper gas-estimation and error-handling layers.
+- Add contract tests covering accounts, friends and message deletion.
 
 ---
 
